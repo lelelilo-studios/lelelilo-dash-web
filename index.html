@@ -1,3 +1,198 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Lelelilo Dash</title>
-<style>html,body{height:100%;margin:0}body{display:grid;place-content:center;gap:12px;text-align:center;background:#14110e;color:#efe6d6;font:18px system-ui,sans-serif}p{margin:0;opacity:.7}</style></head>
-<body><h1>Lelelilo Dash</h1><p>Run the old town before the rain does.</p><p>Still being sewn. Coming soon.</p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#8d6a4e">
+<meta name="description" content="Lelelilo Dash: Run the old town before the rain does.">
+<meta name="author" content="lelelilo.com">
+<title>Lelelilo Dash</title>
+<meta name="game-orientation" content="portrait">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dash">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root { --paper: #e9e1d2; --graphite: #35231d; --faint: #6d5a4e; --red: #b23223; }
+html, body { margin: 0; height: 100%; background: var(--paper); color: var(--graphite); overflow: hidden; overscroll-behavior: none; }
+body { font: 500 16px ui-serif, Georgia, 'Noto Serif', serif; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+canvas#lelelilo { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; touch-action: none; outline: none; }
+.screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; box-sizing: border-box;
+padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+background: var(--paper); text-align: center; transition: opacity .5s ease; z-index: 2; }
+.screen.gone { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .5s ease, visibility 0s .5s; }
+.screen.hidden { display: none; }
+#loading { background: #8d6a4e url(loading.webp?v=4d9aee2) center / cover; justify-content: flex-end; gap: 12px; padding-bottom: max(76px, calc(env(safe-area-inset-bottom) + 60px)); }
+#edges { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+h1 { margin: 0; font-size: clamp(22px, 5vw, 30px); font-weight: 700; letter-spacing: .02em; }
+p { margin: 0; max-width: 32em; line-height: 1.5; color: var(--faint); user-select: text; -webkit-user-select: text; }
+.bar { width: min(260px, 64vw); height: 5px; background: rgb(40 20 10 / .38); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: #f6efe0; transition: width .25s ease; }
+.status { font-size: 14px; font-weight: 600; color: #f6efe0; text-shadow: 0 1px 3px rgb(40 20 10 / .8); }
+.browsers { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 30em; }
+.browsers a { color: var(--graphite); text-decoration: none; padding: 12px 16px; border-radius: 4px; border: 1.5px solid var(--graphite); font-weight: 700; }
+.err { font: 500 13px ui-monospace, monospace; color: var(--red); white-space: pre-wrap; max-width: min(90vw, 900px); max-height: 40vh; overflow: auto; text-align: left; padding: 12px 14px; border: 1.5px dashed var(--red); user-select: text; -webkit-user-select: text; }
+.help { max-width: 32em; text-align: left; padding: 12px 16px; border: 1.5px dashed var(--faint); font-size: 14px; line-height: 1.5; }
+.help.hidden { display: none; }
+.help ol { margin: 6px 0 0; padding-left: 20px; }
+code { font: 600 13px ui-monospace, monospace; }
+#fullscreen-note { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3; padding: 12px 18px;
+border-radius: 999px; background: rgb(0 0 0 / .72); color: #fff; font-size: 14px; white-space: nowrap; }
+.studio { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 14px 16px;
+font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--graphite); text-decoration: none; }
+.studio span { color: var(--red); }
+.studio.light, .studio.light span { color: #f6efe0; text-shadow: 0 1px 3px rgb(40 20 10 / .8); }
+.studio:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .screen, .screen.gone, .bar i { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="lelelilo" tabindex="0" aria-label="Lelelilo Dash"></canvas>
+<div id="edges"></div>
+<div class="screen" id="loading" role="status" aria-live="polite">
+<div class="bar"><i id="bar"></i></div>
+<div class="status" id="status">Hanging out the washing…</div>
+<a class="studio light" href="https://lelelilo.com/?ref=lelelilo-dash" target="_blank" rel="noopener">lelelilo<span>.com</span></a>
+</div>
+<div class="screen hidden" id="unsupported">
+<h1>This browser can't open the game</h1>
+<p>Lelelilo Dash needs <b>WebGPU</b>, which this browser doesn't offer yet. It works in these:</p>
+<div class="browsers">
+<a href="https://www.google.com/chrome/" rel="noopener">Chrome · Android</a>
+<a href="https://www.apple.com/safari/" rel="noopener">Safari 26+ · iPhone, iPad</a>
+</div>
+<div class="help hidden" id="linux-help"></div>
+<p id="why" style="font-size:13px"></p>
+<a class="studio" href="https://lelelilo.com/?ref=lelelilo-dash" target="_blank" rel="noopener">lelelilo<span>.com</span></a>
+</div>
+<div class="screen hidden" id="failed">
+<h1>The game could not start</h1>
+<p>Something went wrong while starting the game. Starting it again usually helps.</p>
+<div class="browsers"><a href="." id="again">Try again</a></div>
+<div class="err" id="errtext"></div>
+<a class="studio" href="https://lelelilo.com/?ref=lelelilo-dash" target="_blank" rel="noopener">lelelilo<span>.com</span></a>
+</div>
+<script type="module" src="mobile.js?v=4d9aee2"></script>
+<script type="module">
+const BUILD = '4d9aee2';
+window.__lelelilo_build = BUILD;
+const $ = id => document.getElementById(id);
+const show = id => { for (const s of ['loading', 'unsupported', 'failed']) $(s).classList.toggle('hidden', s !== id); };
+const setProgress = k => { $('bar').style.width = `${Math.max(0, Math.min(1, k)) * 100}%`; };
+const fail = e => { console.error(e); $('errtext').textContent = String(e && e.message || e); show('failed'); };
+$('again').addEventListener('click', e => { e.preventDefault(); location.reload(); });
+const LINUX = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+const linuxHelp = () => `<b>On Linux</b>, WebGPU is still switched off by default. In Chrome, Chromium, Brave or Edge:
+<ol><li>Open <code>chrome://flags</code> and set <b>Unsafe WebGPU Support</b> to Enabled,</li>
+<li><b>Vulkan</b> to Enabled,</li><li><b>Preferred Ozone platform</b> to X11,</li><li>then relaunch the browser.</li></ol>`;
+async function hasWebGPU() {
+if (!navigator.gpu) return 'This browser has no WebGPU.';
+try { const a = await navigator.gpu.requestAdapter(); return a ? null : 'WebGPU is present but found no usable graphics adapter.'; }
+catch (e) { return 'WebGPU could not start: ' + e.message; }
+}
+const ALL = +'903374' + +'349374' + +'10244083';
+let got = 0;
+async function fetchAll(name, told = true) {
+const res = await fetch(`./pkg/${name}?v=${BUILD}`);
+if (!res.ok) throw new Error(`Could not download the game (${res.status})`);
+const reader = res.body.getReader(), parts = [];
+for (;;) {
+const { done, value } = await reader.read(); if (done) break;
+parts.push(value);
+if (told) { got += value.length; setProgress(got / ALL * 0.85); }
+}
+return new Blob(parts).arrayBuffer();
+}
+async function fetchLater(name) {
+for (let i = 0; i < 4; i++) {
+try { return await fetchAll(name, false); } catch { await new Promise(r => setTimeout(r, 4000 * (i + 1))); }
+}
+return null;
+}
+let game = null, town = null, desk = null, sound = null, unseen = 0, edges = [0, 0, 0, 0];
+const measure = () => {
+const c = getComputedStyle($('edges'));
+edges = [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map(v => parseFloat(v) || 0);
+};
+for (const type of ['resize', 'orientationchange', 'fullscreenchange']) addEventListener(type, () => { measure(); setTimeout(measure, 300); });
+measure();
+document.addEventListener('visibilitychange', () => { if (document.hidden) { unseen = 1; keep('lelelilo-dash-try', ''); } });
+addEventListener('blur', () => { unseen = 1; });
+addEventListener('pagehide', () => { unseen = 1; });
+const kept = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+const keep = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {  } };
+let steps = Math.min(+kept('lelelilo-dash-down') || 0, 2);
+if (kept('lelelilo-dash-try')) { steps = Math.min(steps + 1, 2); keep('lelelilo-dash-down', String(steps)); }
+keep('lelelilo-dash-try', '1');
+addEventListener('pagehide', () => keep('lelelilo-dash-try', ''));
+addEventListener('lelelilo-ready', () => setTimeout(() => keep('lelelilo-dash-try', ''), 25000), { once: true });
+const told = new Map();
+window.__lelelilo = {
+decode(...job) { desk.decode(...job); },
+next() { return desk.next(); },
+progress(k) { setProgress(0.87 + 0.12 * k); },
+async more(fine) {
+for (const name of fine ? ['fabrics.pak', 'fine.pak'] : ['fabrics.pak']) {
+const pak = await fetchLater(name);
+if (pak) game.more(new Uint8Array(pak));
+}
+},
+take() { const t = town; town = null; return t ? new Uint8Array(t) : undefined; },
+hear(list) {
+for (let i = 0; i < list.length; i += 4) {
+if (list[i]) { told.set(list[i + 1], list[i + 2]); sound?.param(list[i + 1], list[i + 2]); }
+else sound?.event(list[i + 1], list[i + 2], list[i + 3]);
+}
+},
+buzz(pattern) { try { navigator.vibrate?.([...pattern]); } catch {  } },
+edges() { const e = [...edges, unseen]; unseen = 0; return Float32Array.from(e); },
+load() { try { return localStorage.getItem('lelelilo-dash') || ''; } catch { return ''; } },
+down() { return steps; },
+lower() { keep('lelelilo-dash-down', String(Math.min(steps + 1, 2))); },
+save(text) { try { localStorage.setItem('lelelilo-dash', text); } catch {  } },
+};
+(async () => {
+const why = await hasWebGPU();
+if (why) {
+$('why').textContent = why;
+if (LINUX) { $('linux-help').innerHTML = linuxHelp(); $('linux-help').classList.remove('hidden'); }
+show('unsupported'); return;
+}
+try {
+addEventListener('lelelilo-error', e => fail(e.detail));
+addEventListener('lelelilo-ready', () => {
+setProgress(1);
+setTimeout(() => $('loading').classList.add('gone'), 60);
+$('lelelilo').focus();
+}, { once: true });
+const [code, { startSound }, { pictures }, wasm, side, pak] = await Promise.all([
+import(`./pkg/dash.js?v=${BUILD}`), import(`./sound.js?v=${BUILD}`), import(`./pictures.js?v=${BUILD}`),
+fetchAll('dash_bg.wasm'), fetchAll('side.wasm'), fetchAll('town.pak'),
+]);
+game = code;
+town = pak;
+desk = pictures(await WebAssembly.compile(side));
+$('status').textContent = 'Lacing the shoes…';
+setProgress(0.86);
+await game.default({ module_or_path: wasm });
+const list = game.voices(), voices = [];
+for (let i = 0; i < list.length; i += 2) voices.push({ id: list[i], bytes: list[i + 1] });
+let begun = false;
+const begin = async () => {
+if (begun) return;
+begun = true;
+const s = await startSound({ wasm: side, voices, seed: Math.random() * 2 ** 32 >>> 0 });
+for (const [k, v] of told) s.param(k, v);
+sound = s;
+};
+for (const type of ['pointerup', 'touchend', 'click', 'keyup']) addEventListener(type, begin, { passive: true });
+await new Promise(r => setTimeout(r, 40));
+game.start();
+} catch (e) { fail(e); }
+})();
+</script>
+</body>
+</html>

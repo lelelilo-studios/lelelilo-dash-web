@@ -1,0 +1,16 @@
+{
+  "name": "Lelelilo Dash",
+  "short_name": "Dash",
+  "description": "Run the old town before the rain does.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#8d6a4e",
+  "theme_color": "#8d6a4e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -25,7 +25,7 @@ padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right
 background: var(--paper); text-align: center; transition: opacity .5s ease; z-index: 2; }
 .screen.gone { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .5s ease, visibility 0s .5s; }
 .screen.hidden { display: none; }
-#loading { background: #8d6a4e url(loading.webp?v=1d94cb5) center / cover; justify-content: flex-end; gap: 12px; padding-bottom: max(76px, calc(env(safe-area-inset-bottom) + 60px)); }
+#loading { background: #8d6a4e url(loading.webp?v=2ff1d8f) center / cover; justify-content: flex-end; gap: 12px; padding-bottom: max(76px, calc(env(safe-area-inset-bottom) + 60px)); }
 #edges { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 h1 { margin: 0; font-size: clamp(22px, 5vw, 30px); font-weight: 700; letter-spacing: .02em; }
 p { margin: 0; max-width: 32em; line-height: 1.5; color: var(--faint); user-select: text; -webkit-user-select: text; }
@@ -75,9 +75,9 @@ font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--graphite)
 <div class="err" id="errtext"></div>
 <a class="studio" href="https://lelelilo.com/?ref=lelelilo-dash" target="_blank" rel="noopener">lelelilo<span>.com</span></a>
 </div>
-<script type="module" src="mobile.js?v=1d94cb5"></script>
+<script type="module" src="mobile.js?v=2ff1d8f"></script>
 <script type="module">
-const BUILD = '1d94cb5';
+const BUILD = '2ff1d8f';
 window.__lelelilo_build = BUILD;
 const $ = id => document.getElementById(id);
 const show = id => { for (const s of ['loading', 'unsupported', 'failed']) $(s).classList.toggle('hidden', s !== id); };
@@ -93,7 +93,7 @@ if (!navigator.gpu) return 'This browser has no WebGPU.';
 try { const a = await navigator.gpu.requestAdapter(); return a ? null : 'WebGPU is present but found no usable graphics adapter.'; }
 catch (e) { return 'WebGPU could not start: ' + e.message; }
 }
-const ALL = +'1016874' + +'349687' + +'10201166';
+const ALL = +'1016922' + +'349687' + +'10201166';
 let got = 0;
 async function fetchAll(name, told = true) {
 const res = await fetch(`./pkg/${name}?v=${BUILD}`);
